@@ -174,6 +174,36 @@ describe("JoinLobbyModal server time offset", () => {
     expect((modal as any).lobbyStartAt).toBe(230_000);
   });
 
+  it("shows the time to the start as a segment countdown in the status bar", () => {
+    const modal = new JoinLobbyModal();
+    const m = modal as any;
+    m.currentLobbyId = "g1";
+    m.isConnecting = false;
+    const container = document.createElement("div");
+
+    // Not scheduled yet: the status stays in words.
+    m.lobbyStartAt = null;
+    render(m.renderBody() as never, container);
+    expect(container.querySelector('[role="timer"]')).toBeNull();
+
+    // 74s to go on the server's clock, whose offset is applied.
+    nowMs = 100_000;
+    m.serverTimeOffset = -20_000;
+    m.lobbyStartAt = 154_000;
+    render(m.renderBody() as never, container);
+    const timer = container.querySelector('[role="timer"]')!;
+    expect(timer).not.toBeNull();
+    expect(timer.querySelectorAll('polygon[data-lit="true"]')).toHaveLength(
+      // 0, 1, 1, 4 light 6, 2, 2 and 4 segments.
+      14,
+    );
+
+    // Started: back to words.
+    m.lobbyStartAt = 80_000;
+    render(m.renderBody() as never, container);
+    expect(container.querySelector('[role="timer"]')).toBeNull();
+  });
+
   it("does not trigger join timeout early when local clock is ahead", () => {
     const modal = new JoinLobbyModal();
     const closeSpy = vi
