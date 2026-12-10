@@ -45,6 +45,7 @@ import { GameStartAlertController } from "./components/GameStartAlertController"
 import { hasMapDetails, renderMapDetails } from "./components/map/MapDetails";
 import { inviteFriendsButton } from "./components/ui/InviteFriendsButton";
 import { DEFAULT_TITLE_CLASS, modalHeader } from "./components/ui/ModalHeader";
+import { segmentCountdown } from "./components/ui/SegmentCountdown";
 import { fetchCosmetics, InsufficientCurrency } from "./Cosmetics";
 import {
   EXPERIMENTS_CHANGED,
@@ -495,7 +496,13 @@ export class JoinLobbyModal extends BaseModal {
                   class="text-[10px] font-bold uppercase tracking-widest text-white/40"
                   >${translateText("public_lobby.status")}</span
                 >
-                <span class="text-sm font-bold text-white">${statusLabel}</span>
+                ${
+                  secondsRemaining !== null && secondsRemaining > 0
+                    ? segmentCountdown(secondsRemaining, statusLabel)
+                    : html`<span class="text-sm font-bold text-white"
+                        >${statusLabel}</span
+                      >`
+                }
               </div>
               ${this.renderSpectateToggle()}
               ${
