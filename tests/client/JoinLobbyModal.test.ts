@@ -197,6 +197,11 @@ describe("JoinLobbyModal server time offset", () => {
       // 0, 1, 1, 4 light 6, 2, 2 and 4 segments.
       14,
     );
+    // jsdom has no layout, so check the classes that give the status its own
+    // line on a phone. Side by side, the countdown pushed the player count
+    // past the edge of the box.
+    expect(timer.closest(".rounded-xl")!.classList).toContain("flex-wrap");
+    expect(timer.parentElement!.classList).toContain("max-sm:basis-full");
 
     // Started: back to words.
     m.lobbyStartAt = 80_000;
