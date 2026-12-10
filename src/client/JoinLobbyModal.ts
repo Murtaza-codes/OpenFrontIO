@@ -489,9 +489,12 @@ export class JoinLobbyModal extends BaseModal {
             class="p-6 lg:p-6 border-t border-white/10 bg-black/60 backdrop-blur-md shrink-0 sticky bottom-0 z-10"
           >
             <div
-              class="w-full px-4 py-3 rounded-xl border border-white/10 bg-white/5 flex items-center justify-between gap-3"
+              class="w-full px-4 py-3 rounded-xl border border-white/10 bg-white/5 flex flex-wrap items-center justify-between gap-3"
             >
-              <div class="flex flex-col">
+              <!-- A phone has no room for the countdown, the Play/Spectate
+                switch and the player count side by side: the status takes its
+                own line there, so the count never runs past the box. -->
+              <div class="flex flex-col max-sm:basis-full">
                 <span
                   class="text-[10px] font-bold uppercase tracking-widest text-white/40"
                   >${translateText("public_lobby.status")}</span
