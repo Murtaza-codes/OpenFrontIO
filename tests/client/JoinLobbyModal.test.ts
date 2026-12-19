@@ -60,7 +60,7 @@ import { ClientEnv } from "../../src/client/ClientEnv";
 import { JoinLobbyModal } from "../../src/client/JoinLobbyModal";
 import { SendSpectateEvent } from "../../src/client/LobbyEvents";
 import { UserSettings } from "../../src/client/UserSettings";
-import { translateText } from "../../src/client/Utils";
+import { renderDuration, translateText } from "../../src/client/Utils";
 
 function resetUserSettingsState() {
   localStorage.clear();
@@ -174,7 +174,7 @@ describe("JoinLobbyModal server time offset", () => {
     expect((modal as any).lobbyStartAt).toBe(230_000);
   });
 
-  it("shows the time to the start as a segment countdown in the status bar", () => {
+  it("shows the time to the start as a plain clock in the status bar", () => {
     const modal = new JoinLobbyModal();
     const m = modal as any;
     m.currentLobbyId = "g1";
@@ -192,16 +192,25 @@ describe("JoinLobbyModal server time offset", () => {
     m.lobbyStartAt = 154_000;
     render(m.renderBody() as never, container);
     const timer = container.querySelector('[role="timer"]')!;
-    expect(timer).not.toBeNull();
-    expect(timer.querySelectorAll('polygon[data-lit="true"]')).toHaveLength(
-      // 0, 1, 1, 4 light 6, 2, 2 and 4 segments.
-      14,
+    expect(timer.textContent).toBe("01:14");
+    // Same look as the rest of the status, and screen readers still get the
+    // sentence.
+    expect(timer.className).toBe("text-sm font-bold text-white tabular-nums");
+    expect(timer.getAttribute("aria-label")).toBe(
+      translateText("public_lobby.starting_in", { time: renderDuration(74) }),
     );
     // jsdom has no layout, so check the classes that give the status its own
-    // line on a phone. Side by side, the countdown pushed the player count
-    // past the edge of the box.
+    // line on a phone. Side by side, it pushed the player count past the edge
+    // of the box.
     expect(timer.closest(".rounded-xl")!.classList).toContain("flex-wrap");
     expect(timer.parentElement!.classList).toContain("max-sm:basis-full");
+
+    // Hours show from an hour up.
+    m.lobbyStartAt = 80_000 + 3_725_000;
+    render(m.renderBody() as never, container);
+    expect(container.querySelector('[role="timer"]')!.textContent).toBe(
+      "1:02:05",
+    );
 
     // Started: back to words.
     m.lobbyStartAt = 80_000;
