@@ -45,7 +45,6 @@ import { GameStartAlertController } from "./components/GameStartAlertController"
 import { hasMapDetails, renderMapDetails } from "./components/map/MapDetails";
 import { inviteFriendsButton } from "./components/ui/InviteFriendsButton";
 import { DEFAULT_TITLE_CLASS, modalHeader } from "./components/ui/ModalHeader";
-import { segmentCountdown } from "./components/ui/SegmentCountdown";
 import { fetchCosmetics, InsufficientCurrency } from "./Cosmetics";
 import {
   EXPERIMENTS_CHANGED,
@@ -86,6 +85,14 @@ import { findVersionedShell } from "./VersionedReplay";
 
 /** The ui test that puts store items in the join lobby modal. */
 const LOBBY_STORE_TEST = "lobby_store";
+
+/** The time to the start as a plain clock: "01:13", or "1:02:05" from an hour. */
+function lobbyClock(totalSeconds: number): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const hours = Math.floor(totalSeconds / 3600);
+  const clock = `${pad(Math.floor((totalSeconds % 3600) / 60))}:${pad(totalSeconds % 60)}`;
+  return hours > 0 ? `${hours}:${clock}` : clock;
+}
 
 @customElement("join-lobby-modal")
 export class JoinLobbyModal extends BaseModal {
@@ -501,7 +508,12 @@ export class JoinLobbyModal extends BaseModal {
                 >
                 ${
                   secondsRemaining !== null && secondsRemaining > 0
-                    ? segmentCountdown(secondsRemaining, statusLabel)
+                    ? html`<span
+                        role="timer"
+                        aria-label=${statusLabel}
+                        class="text-sm font-bold text-white tabular-nums"
+                        >${lobbyClock(secondsRemaining)}</span
+                      >`
                     : html`<span class="text-sm font-bold text-white"
                         >${statusLabel}</span
                       >`
